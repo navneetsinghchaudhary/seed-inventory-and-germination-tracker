@@ -1,149 +1,114 @@
-# Seed Inventory & Germination Tracker (P176)
+# Seed Inventory & Germination Tracker
 
-**Course:** Object Oriented Programming Lab  
-**Domain:** Agriculture Management  
-**Language:** C++ (Console Application)
+## About the Project
 
-## 1. Project Overview
+Seed Inventory & Germination Tracker is a C++ console application that
+helps manage seed stock and check seed quality. A user can add seed
+details, view the inventory, and save records so they can be loaded the
+next time the program runs.
 
-This project manages seed stock. The user can add seed lots, enter their quantity and germination percentage, and check whether each lot is acceptable or needs retesting.
+## What the Program Does
 
-The program saves records in `seeds.txt` and loads them again when it starts.
+1.  Loads previously saved seed records from `seeds.txt`, if the file
+    exists.
+2.  Shows a menu to add a seed, view the inventory, or save and exit.
+3.  Takes the seed name, quantity in kg, and germination percentage as
+    input.
+4.  Checks the entered values before storing the record.
+5.  Checks seed quality using an 80% germination threshold:
+    -   **80% or above:** Acceptable
+    -   **Below 80%:** Retest
+6.  Saves all current records to `seeds.txt` when the user selects
+    **Save and exit**.
 
-## 2. Main Features
+*The project statement does not give a fixed threshold value. This
+version uses 80% as the chosen example threshold.*
 
-- Add seed type, quantity (kg), and germination percentage.
-- Check seed quality using a germination threshold.
-- Show lots as **Acceptable** or **Retest**.
-- Save records to `seeds.txt`.
-- Load previously saved records at startup.
-- Reject invalid values using exception handling.
+## Code Structure
 
-## 3. Classes Used
+### `SeedLot` Class
 
-### `SeedLot` — stores one seed lot
+This class represents one seed lot. It stores: - `seedType` -- name of
+the seed - `quantity` -- amount of seed in kg - `germination` --
+germination percentage - `threshold` -- fixed quality threshold of 80%
 
-**Data members:**
-- `seedType` — name/type of seed.
-- `quantity` — seed quantity in kg.
-- `germination` — germination percentage.
-- `threshold` — constant minimum germination percentage (80%).
+Its functions: - `setDetails()` checks the quantity and percentage, then
+stores the details. - `isAcceptable()` checks whether germination is at
+least 80%. - `display()` prints the details and status of one seed
+lot. - `save()` writes one seed lot's details to the file.
 
-**Member functions:**
-- `setDetails()` — validates and stores seed details.
-- `isAcceptable() const` — returns true if germination is at least the threshold.
-- `display() const` — displays the seed details and status.
-- `save()` — writes one seed lot to the file.
+### `Inventory` Class
 
-### `Inventory` — manages all seed lots
+This class manages all seed lot records.
 
-**Data members:**
-- `lots[100]` — array that stores up to 100 `SeedLot` objects.
-- `count` — number of seed lots currently stored.
+-   `lots[100]` stores up to 100 `SeedLot` objects.
+-   `count` keeps track of how many records are currently stored.
 
-**Member functions:**
-- `addSeed()` — takes details from the user and adds a lot.
-- `report() const` — displays all seed lots.
-- `saveToFile() const` — saves all lots in `seeds.txt`.
-- `loadFromFile()` — loads saved lots when the program starts.
+Its functions: - `addSeed()` takes input and adds a new seed lot to the
+next available position. - `report()` displays all stored seed lots. -
+`saveToFile()` writes all current records to `seeds.txt`. -
+`loadFromFile()` reads saved records when the program starts and checks
+them before adding them to the inventory.
 
-## 4. How the Program Works
+### `main()` Function
 
-1. An `Inventory` object is created.
-2. `loadFromFile()` checks for `seeds.txt` and loads old records if available.
-3. The menu lets the user add a seed lot, view the report, or save and exit.
-4. `setDetails()` checks the entered quantity and germination percentage.
-5. `isAcceptable()` compares the germination percentage with the threshold.
-6. The report displays **Acceptable** or **Retest** for each lot.
-7. Selecting **Save and exit** writes all current records to `seeds.txt`.
+The program starts here. It creates an `Inventory` object, loads old
+records, and repeatedly displays the menu. Based on the user's choice,
+it calls `addSeed()`, `report()`, or `saveToFile()`. The program exits
+after saving when option 3 is selected.
 
-## 5. Germination Logic
+## Input Rules
 
-The code uses **80%** as its example threshold:
+-   Seed name must be entered as one word in this version.
+-   Quantity must be greater than zero.
+-   Germination must be between 0 and 100.
+-   The inventory can hold a maximum of 100 seed lots.
+-   Invalid values show an error message instead of being stored.
 
-- Germination **80% or above** → Acceptable
-- Germination **below 80%** → Retest
+## Example
 
-The original P176 problem statement does not specify an exact percentage. The value 80% is an implementation choice and can be changed if the teacher gives a different threshold.
+**Input**
 
-## 6. OOP Concepts Used
-
-| OOP concept | How it is used |
-|---|---|
-| Classes & Objects | `SeedLot` and `Inventory` are classes; objects store and manage data. |
-| Constructors | `SeedLot()` initializes the lot and threshold; `Inventory()` initializes `count`. |
-| Constant Member | `const double threshold` is fixed when a `SeedLot` object is created. |
-| Const Member Functions | `isAcceptable()`, `display()`, `report()`, and `saveToFile()` do not modify object data. |
-| Array of Objects | `SeedLot lots[100]` stores multiple seed-lot objects. |
-| File Handling | `ifstream` reads records; `ofstream` writes records. |
-| Exception Handling | `throw` reports invalid input; `try-catch` handles errors. |
-
-## 7. Important Code Logic in Simple Words
-
-- **Constructor:** Runs automatically when an object is created and initializes its starting values.
-- **Constant member:** `threshold` cannot be changed after the object is constructed.
-- **Const function:** The `const` after a function name means that function promises not to modify the object's data.
-- **Array of objects:** `lots[100]` creates space for 100 seed-lot objects.
-- **File writing:** `ofstream` writes seed details to `seeds.txt`.
-- **File reading:** `ifstream` reads saved details when the program starts.
-- **Exception handling:** Invalid quantity or germination values cause an exception; `catch` displays the error instead of abruptly stopping the menu.
-
-## 8. Validation Rules
-
-- Quantity must be greater than zero.
-- Germination must be between 0 and 100.
-- Maximum inventory capacity is 100 seed lots.
-- Enter seed type as one word, such as `Wheat` or `Mustard`.
-
-## 9. Sample Output
-
-```text
---- Seed Inventory & Germination Tracker ---
-1. Add seed lot
-2. Show inventory report
-3. Save and exit
-Enter choice: 1
-Seed type (one word): Wheat
-Quantity (kg): 50
-Germination (%): 92
-Seed lot added.
-
-Enter choice: 2
-
-Seed Type   Quantity   Germination   Status
-Wheat       50         92%           Acceptable
+``` text
+Seed type: Wheat
+Quantity (kg): 100
+Germination (%): 90
 ```
 
-If germination is 65%, the status will be `Retest`.
+**Report**
 
-## 10. Files Used
-
-- `main.cpp` — contains the complete C++ program.
-- `seeds.txt` — stores seed type, quantity, and germination percentage. It is created when records are saved.
-
-## 11. How to Compile and Run
-
-Using g++:
-
-```bash
-g++ main.cpp -o tracker
-./tracker
+``` text
+Seed Type: Wheat
+Quantity: 100 kg
+Germination: 90%
+Status: Acceptable
 ```
 
-On Windows:
+If the germination percentage is `65`, the status will be `Retest`.
 
-```bash
-g++ main.cpp -o tracker.exe
-tracker.exe
+## Project Files
+
+-   `main.cpp` -- contains the complete C++ program.
+-   `README.md` -- explains the project and its code.
+-   `seeds.txt` -- stores seed records when the user saves and exits.
+    The program creates this file if it does not already exist.
+
+## How to Run
+
+Using a C++ compiler:
+
+``` bash
+g++ main.cpp -o seed_tracker
+./seed_tracker
 ```
 
-## 12. Short Explanation for the Teacher
+On Windows, run `seed_tracker.exe`, or compile and run `main.cpp` using
+your C++ IDE.
 
-My project is a Seed Inventory and Germination Tracker. It has two classes: `SeedLot` stores the details of one seed lot, and `Inventory` manages multiple seed lots using an array of objects. A constant data member stores the germination threshold, and const member functions check seed quality and display reports. The program uses file handling to save and reload records from `seeds.txt`. Exception handling is used to reject invalid quantity and germination values.
+## Menu Options
 
-## 13. Important Notes
-
-- The implementation covers the P176 requirements: constant members, const functions, file handling, array of objects, and exception handling.
-- The 80% germination threshold is an example because P176 does not give a fixed value.
-- The program supports up to 100 lots and one-word seed names.
-- New records are saved when the user selects **Save and exit**. If the program is closed without saving, newly added records may be lost.
+  Option   Action
+  -------- ---------------------------
+  1        Add a new seed lot
+  2        Show the inventory report
+  3        Save all records and exit
